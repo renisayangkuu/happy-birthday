@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Untuk Reni 💖</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Share+Tech+Mono&family=Poppins:wght@300;400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--pink:#ff2d6f;--pink-dark:#c0003a;--glow:rgba(255,45,111,.6);--bg:#0a0005;--card:rgba(18,0,8,.9)}
+body{font-family:'Share Tech Mono',monospace;background:var(--bg);min-height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--pink)}
+#matrix-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;opacity:.13}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.07) 2px,rgba(0,0,0,.07) 4px);pointer-events:none;z-index:999}
+.hearts{position:fixed;inset:0;pointer-events:none;z-index:1}
+.heart{position:absolute;top:-60px;animation:fall linear infinite;filter:drop-shadow(0 0 5px var(--pink))}
+@keyframes fall{0%{transform:translateY(0) rotate(0deg);opacity:.9}100%{transform:translateY(110vh) rotate(360deg);opacity:0}}
+
+/* ── STORY WRAPPER ── */
+#story{position:relative;z-index:10;width:min(480px,94vw)}
+
+/* ── PROGRESS BAR TOP ── */
+.story-progress{display:flex;gap:4px;margin-bottom:16px;padding:0 4px}
+.sp-seg{flex:1;height:3px;background:rgba(255,45,111,.2);border-radius:2px;overflow:hidden}
+.sp-fill{height:100%;width:0%;background:var(--pink);box-shadow:0 0 6px var(--pink);transition:width .3s linear}
+.sp-fill.done{width:100%}
+.sp-fill.active{width:100%;transition:width var(--dur,4s) linear}
+
+/* ── CARD ── */
+.scard{background:var(--card);border:1px solid var(--pink);border-radius:6px;padding:44px 38px;text-align:center;
+  box-shadow:0 0 24px var(--glow),0 0 60px rgba(255,45,111,.15),inset 0 0 30px rgba(255,45,111,.04);
+  position:relative;overflow:hidden;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.scard::before,.scard::after{content:'';position:absolute;width:14px;height:14px;border-color:var(--pink);border-style:solid}
+.scard::before{top:8px;left:8px;border-width:2px 0 0 2px}
+.scard::after{bottom:8px;right:8px;border-width:0 2px 2px 0}
+
+/* ── SLIDE TRANSITIONS ── */
+.slide{display:none;width:100%;flex-direction:column;align-items:center;justify-content:center}
+.slide.active{display:flex;animation:slideIn .5s cubic-bezier(.4,0,.2,1) forwards}
+.slide.exit-left{animation:exitLeft .4s ease forwards}
+.slide.exit-right{animation:exitRight .4s ease forwards}
+@keyframes slideIn{from{opacity:0;transform:translateX(60px) scale(.97)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes slideInLeft{from{opacity:0;transform:translateX(-60px) scale(.97)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes exitLeft{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-60px)}}
+@keyframes exitRight{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(60px)}}
+
+/* ── NAV BUTTONS ── */
+.story-nav{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:0 4px}
+.nav-btn{background:transparent;border:1px solid rgba(255,45,111,.35);color:var(--pink);padding:10px 22px;
+  font-family:'Share Tech Mono',monospace;font-size:.72rem;letter-spacing:2px;cursor:pointer;border-radius:2px;
+  transition:all .3s;text-transform:uppercase}
+.nav-btn:hover{background:rgba(255,45,111,.1);box-shadow:0 0 14px var(--glow)}
+.nav-btn:disabled{opacity:.2;cursor:default;pointer-events:none}
+.slide-counter{font-size:.68rem;color:rgba(255,45,111,.45);letter-spacing:2px}
+
+/* ── GLITCH ── */
+.glitch{font-size:1rem;letter-spacing:4px;text-transform:uppercase;position:relative;margin-bottom:6px}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%}
+.glitch::before{color:#ff006e;animation:g1 2.5s infinite;clip-path:polygon(0 0,100% 0,100% 35%,0 35%)}
+.glitch::after{color:#ff80ab;animation:g2 2.5s infinite;clip-path:polygon(0 65%,100% 65%,100% 100%,0 100%)}
+@keyframes g1{0%,90%,100%{transform:translate(0)}92%{transform:translate(-3px,1px)}94%{transform:translate(3px,-1px)}}
+@keyframes g2{0%,90%,100%{transform:translate(0)}92%{transform:translate(3px,-1px)}94%{transform:translate(-3px,1px)}}
+
+/* ── LOGIN ── */
+.lock-icon{font-size:2.8rem;margin-bottom:18px;filter:drop-shadow(0 0 10px var(--pink));animation:lp 2s ease-in-out infinite}
+@keyframes lp{0%,100%{transform:scale(1);filter:drop-shadow(0 0 8px var(--pink))}50%{transform:scale(1.08);filter:drop-shadow(0 0 22px var(--pink))}}
+.subtitle{font-size:.72rem;color:rgba(255,45,111,.55);letter-spacing:2px;margin-bottom:6px;text-transform:uppercase}
+.hint{font-size:.7rem;color:rgba(255,45,111,.38);letter-spacing:1px;margin-bottom:26px}
+.hint em{color:rgba(255,128,171,.6)}
+.inp{width:100%;padding:13px 18px;background:rgba(255,45,111,.05);border:1px solid var(--pink);border-radius:2px;
+  font-size:1rem;font-family:'Share Tech Mono',monospace;color:var(--pink);outline:none;text-align:center;
+  letter-spacing:6px;transition:box-shadow .3s;caret-color:var(--pink);margin-bottom:12px}
+.inp:focus{box-shadow:0 0 16px var(--glow)}
+.inp::placeholder{letter-spacing:2px;color:rgba(255,45,111,.28);font-size:.75rem}
+.btn{width:100%;padding:13px;background:transparent;color:var(--pink);border:1px solid var(--pink);border-radius:2px;
+  font-size:.8rem;font-family:'Share Tech Mono',monospace;letter-spacing:3px;text-transform:uppercase;cursor:pointer;
+  transition:all .3s;position:relative;overflow:hidden}
+.btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,45,111,.15),transparent);transition:left .4s}
+.btn:hover{box-shadow:0 0 20px var(--glow);background:rgba(255,45,111,.08)}
+.btn:hover::before{left:100%}
+.err{color:#ff4d4d;font-size:.75rem;margin-top:10px;letter-spacing:2px;opacity:0;transition:opacity .3s;text-shadow:0 0 8px #ff4d4d;min-height:18px}
+.err.show{opacity:1}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.shake{animation:shake .4s ease}
+
+/* ── LOADING ── */
+.lock-anim{font-size:3.5rem;filter:drop-shadow(0 0 12px var(--pink));margin-bottom:20px;transition:all .5s}
+.lock-anim.open{animation:ub .7s ease forwards}
+@keyframes ub{0%{transform:scale(1) rotate(0)}30%{transform:scale(1.4) rotate(-15deg);filter:drop-shadow(0 0 30px var(--pink))}60%{transform:scale(.9) rotate(8deg)}100%{transform:scale(1.15) rotate(0)}}
+.term{text-align:left;font-size:.75rem;color:rgba(255,45,111,.65);letter-spacing:1px;margin-bottom:20px;min-height:100px;width:100%}
+.term .ln{margin-bottom:6px}
+.term .ln.ok::after{content:' [OK]';color:#ff80ab}
+.pbar{width:100%;height:4px;background:rgba(255,45,111,.15);border:1px solid rgba(255,45,111,.3);overflow:hidden}
+.pfill{height:100%;width:0%;background:linear-gradient(90deg,var(--pink-dark),var(--pink),#ff80ab);transition:width 2.6s cubic-bezier(.4,0,.2,1);box-shadow:0 0 10px var(--pink)}
+.plabel{font-size:.68rem;color:rgba(255,45,111,.45);letter-spacing:2px;margin-top:8px}
+
+/* ── SLIDE: PESAN ── */
+.big-title{font-family:'Dancing Script',cursive;font-size:2.5rem;color:var(--pink);text-shadow:0 0 20px var(--glow);margin-bottom:22px;line-height:1.2}
+.typing-text{font-size:.84rem;color:rgba(255,180,200,.9);line-height:2;white-space:pre-wrap;text-align:left;letter-spacing:.5px;width:100%}
+.cursor{display:inline-block;width:8px;height:1em;background:var(--pink);margin-left:2px;vertical-align:middle;animation:blink .7s step-end infinite;box-shadow:0 0 8px var(--pink)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ── SLIDE: FOTO ── */
+.photo-frame{width:100%;aspect-ratio:1;border:1px solid var(--pink);border-radius:4px;overflow:hidden;margin-bottom:16px;
+  position:relative;background:rgba(255,45,111,.04);box-shadow:0 0 20px var(--glow)}
+.photo-frame img{width:100%;height:100%;object-fit:cover;filter:brightness(.9);transition:filter .3s}
+.photo-frame:hover img{filter:brightness(1)}
+.photo-placeholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:rgba(255,45,111,.35);font-size:.72rem;letter-spacing:1px}
+.photo-placeholder span{font-size:3rem}
+.photo-caption{font-family:'Dancing Script',cursive;font-size:1.5rem;color:var(--pink);text-shadow:0 0 12px var(--glow);margin-bottom:4px}
+.photo-date{font-size:.68rem;color:rgba(255,45,111,.45);letter-spacing:2px}
+.photo-num{font-size:.65rem;color:rgba(255,45,111,.3);letter-spacing:2px;margin-top:8px}
+
+/* ── SLIDE: TIMELINE ── */
+.tl-wrap{width:100%;text-align:left}
+.tl-date-badge{display:inline-block;border:1px solid rgba(255,45,111,.4);padding:4px 12px;font-size:.65rem;letter-spacing:2px;color:rgba(255,45,111,.6);margin-bottom:12px;border-radius:2px}
+.tl-emoji-big{font-size:3rem;margin-bottom:12px;filter:drop-shadow(0 0 10px var(--pink));animation:hb 1.5s ease-in-out infinite}
+@keyframes hb{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.tl-title{font-family:'Dancing Script',cursive;font-size:1.8rem;color:var(--pink);text-shadow:0 0 12px var(--glow);margin-bottom:12px}
+.tl-body{font-size:.8rem;color:rgba(255,180,200,.85);line-height:1.9;letter-spacing:.5px}
+
+/* ── SLIDE: COUNTER ── */
+.counter-wrap{text-align:center}
+.counter-label{font-size:.7rem;color:rgba(255,45,111,.5);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px}
+.counter-num{font-size:4rem;color:var(--pink);text-shadow:0 0 30px var(--glow),0 0 60px rgba(255,45,111,.3);letter-spacing:6px;line-height:1}
+.counter-sub{font-size:.75rem;color:rgba(255,45,111,.45);letter-spacing:2px;margin-top:8px}
+.counter-detail{margin-top:24px;font-size:.72rem;color:rgba(255,180,200,.6);line-height:2;letter-spacing:.5px}
+
+/* ── SLIDE: PENUTUP ── */
+.closing-heart{font-size:4rem;animation:hb 1.2s ease-in-out infinite;filter:drop-shadow(0 0 16px var(--pink));margin-bottom:20px}
+.closing-title{font-family:'Dancing Script',cursive;font-size:2.2rem;color:var(--pink);text-shadow:0 0 20px var(--glow);margin-bottom:16px}
+.closing-text{font-size:.8rem;color:rgba(255,180,200,.8);line-height:2;letter-spacing:.5px}
+.roses{font-size:1.6rem;letter-spacing:8px;margin-top:20px;filter:drop-shadow(0 0 8px var(--pink));animation:floatR 3s ease-in-out infinite}
+@keyframes floatR{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* ── SLIDE: WA MESSAGE ── */
+.wa-title{font-family:'Dancing Script',cursive;font-size:2rem;color:var(--pink);text-shadow:0 0 16px var(--glow);margin-bottom:8px}
+.wa-sub{font-size:.72rem;color:rgba(255,45,111,.5);letter-spacing:2px;margin-bottom:24px}
+.wa-textarea{width:100%;min-height:110px;background:rgba(255,45,111,.05);border:1px solid var(--pink);border-radius:4px;
+  padding:14px 16px;font-family:'Share Tech Mono',monospace;font-size:.8rem;color:rgba(255,180,200,.9);
+  outline:none;resize:none;letter-spacing:.5px;line-height:1.8;caret-color:var(--pink);
+  transition:box-shadow .3s;margin-bottom:14px}
+.wa-textarea:focus{box-shadow:0 0 16px var(--glow)}
+.wa-textarea::placeholder{color:rgba(255,45,111,.28);font-size:.72rem;letter-spacing:1px}
+.wa-name{width:100%;padding:11px 16px;background:rgba(255,45,111,.05);border:1px solid rgba(255,45,111,.4);
+  border-radius:4px;font-family:'Share Tech Mono',monospace;font-size:.8rem;color:rgba(255,180,200,.9);
+  outline:none;letter-spacing:1px;caret-color:var(--pink);transition:box-shadow .3s,border-color .3s;margin-bottom:14px}
+.wa-name:focus{box-shadow:0 0 12px var(--glow);border-color:var(--pink)}
+.wa-name::placeholder{color:rgba(255,45,111,.28);font-size:.72rem}
+.btn-wa{width:100%;padding:14px;background:transparent;color:#25d366;border:1px solid #25d366;border-radius:2px;
+  font-family:'Share Tech Mono',monospace;font-size:.82rem;letter-spacing:3px;text-transform:uppercase;
+  cursor:pointer;transition:all .3s;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn-wa::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(37,211,102,.15),transparent);transition:left .4s}
+.btn-wa:hover{box-shadow:0 0 20px rgba(37,211,102,.5);background:rgba(37,211,102,.08)}
+.btn-wa:hover::before{left:100%}
+.wa-icon{font-size:1.1rem}
+.wa-sent{display:none;flex-direction:column;align-items:center;gap:12px;animation:fadeIn .5s ease}
+.wa-sent-icon{font-size:3rem;filter:drop-shadow(0 0 12px #25d366)}
+.wa-sent-text{font-size:.8rem;color:rgba(37,211,102,.8);letter-spacing:1px;text-align:center;line-height:1.8}
+
+/* ── SWIPE HINT ── */
+.swipe-hint{font-size:.62rem;color:rgba(255,45,111,.25);letter-spacing:2px;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<canvas id="matrix-canvas"></canvas>
+<div class="hearts" id="hearts"></div>
+
+<!-- LOGIN SCREEN (outside story) -->
+<div id="login-screen" style="position:relative;z-index:10;width:min(460px,94vw)">
+  <div class="scard">
+    <div class="lock-icon">🔒</div>
+    <div class="glitch" data-text="// AKSES TERBATAS //">// AKSES TERBATAS //</div>
+    <p class="subtitle">Website ini hanya untuk orang spesial 💖</p>
+    <p class="hint">🔑 Hint: <em>hari penting kita berdua</em></p>
+    <input class="inp" type="password" id="pwd" placeholder="[ masukkan kode rahasia ]" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <button class="btn" onclick="doLogin()">[ DECRYPT & ENTER ]</button>
+    <p class="err" id="err">// ERROR: Masa lupa sih? 😢</p>
+  </div>
+</div>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen" style="display:none;position:relative;z-index:10;width:min(460px,94vw)">
+  <div class="scard">
+    <div class="lock-anim" id="lock-anim">🔒</div>
+    <div class="term" id="term"></div>
+    <div class="pbar"><div class="pfill" id="pfill"></div></div>
+    <p class="plabel" id="plabel">INITIALIZING...</p>
+  </div>
+</div>
+
+<!-- STORY -->
+<div id="story" style="display:none">
+  <div class="story-progress" id="sp"></div>
+  <div class="scard" id="scard">
+    <!-- slides injected by JS -->
+  </div>
+  <div class="story-nav">
+    <button class="nav-btn" id="btn-prev" onclick="navigate(-1)" disabled>◀ PREV</button>
+    <span class="slide-counter" id="slide-counter"></span>
+    <button class="nav-btn" id="btn-next" onclick="navigate(1)">NEXT ▶</button>
+  </div>
+  <p class="swipe-hint">← geser atau klik tombol untuk lanjut →</p>
+</div>
+
+<audio id="bgm" loop><source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg"/></audio>
+
+<script>
+const PASSWORD = "090225";
+const START_DATE = new Date("2025-02-09");
+
+// ── PHOTOS (ganti src: null dengan path foto asli) ──
+const photos = [
+  { src: null, caption: "Hari pertama kita 💕",      date: "09 Feb 2025" },
+  { src: null, caption: "Momen tak terlupakan 🌹",   date: "Feb 2025"    },
+  { src: null, caption: "Senyummu favoritku 😊",     date: "Mar 2025"    },
+  { src: null, caption: "Selalu bahagia bersamamu",  date: "Mar 2025"    },
+  { src: null, caption: "Kamu & aku 💖",             date: "Apr 2025"    },
+  { src: null, caption: "Kenangan indah kita",       date: "Apr 2025"    },
+];
+
+// ── TIMELINE ──
+const timeline = [
+  { date:"09 Februari 2025", emoji:"💘", title:"Hari Jadian Kita",       body:"Hari yang paling aku ingat seumur hidup. Kamu bilang iya, dan duniaku berubah selamanya." },
+  { date:"14 Februari 2025", emoji:"🌹", title:"Valentine Pertama",      body:"Valentine pertama kita. Semoga masih banyak Valentine berikutnya yang kita rayakan bersama." },
+  { date:"09 Maret 2025",    emoji:"🎉", title:"1 Bulan Bersama",        body:"Satu bulan berlalu dan setiap harinya terasa lebih berwarna karena ada kamu." },
+  { date:"Setiap hari",      emoji:"💖", title:"Hari-hari Bersamamu",    body:"Kamu selalu berhasil bikin aku senyum tanpa alasan. Terima kasih sudah ada di hidupku." },
+];
+
+// ── BUILD SLIDES ──
+function buildSlides() {
+  const slides = [];
+
+  // Slide 0: Pesan utama
+  slides.push({ id:'s-pesan', html:`
+    <div class="slide active" id="s-pesan">
+      <div class="big-title">Untuk Reni 🌹</div>
+      <div class="typing-text" id="typing-el"><span class="cursor"></span></div>
+    </div>` });
+
+  // Slides foto
+  photos.forEach((p,i) => {
+    const img = p.src
+      ? `<img src="${p.src}" alt="${p.caption}"/>`
+      : `<div class="photo-placeholder"><span>📷</span>[ foto ${i+1} ]<br><small style="font-size:.6rem;opacity:.5">ganti src di array photos</small></div>`;
+    slides.push({ id:`s-foto-${i}`, html:`
+      <div class="slide" id="s-foto-${i}">
+        <div class="photo-frame">${img}</div>
+        <div class="photo-caption">${p.caption}</div>
+        <div class="photo-date">${p.date}</div>
+        <div class="photo-num">📸 ${i+1} / ${photos.length}</div>
+      </div>` });
+  });
+
+  // Slides timeline
+  timeline.forEach((t,i) => {
+    slides.push({ id:`s-tl-${i}`, html:`
+      <div class="slide" id="s-tl-${i}">
+        <div class="tl-emoji-big">${t.emoji}</div>
+        <div class="tl-date-badge">${t.date}</div>
+        <div class="tl-title">${t.title}</div>
+        <div class="tl-body">${t.body}</div>
+      </div>` });
+  });
+
+  // Slide counter
+  const days = Math.floor((new Date() - START_DATE) / 86400000);
+  slides.push({ id:'s-counter', html:`
+    <div class="slide" id="s-counter">
+      <div class="counter-wrap">
+        <div class="counter-label">Sudah bersama selama</div>
+        <div class="counter-num" id="cnt-num">0</div>
+        <div class="counter-sub">hari yang indah 💖</div>
+        <div class="counter-detail">Sejak 09 Februari 2025<br>Setiap detiknya berharga</div>
+      </div>
+    </div>`, onEnter: () => animateCounter(days) });
+
+  // Slide penutup
+  slides.push({ id:'s-close', html:`
+    <div class="slide" id="s-close">
+      <div class="closing-heart">💖</div>
+      <div class="closing-title">Happy Birthday, Reni!</div>
+      <div class="closing-text">
+        Semoga hari ini dan setiap hari<br>
+        selalu penuh kebahagiaan.<br><br>
+        Aku sayang kamu, selalu. 🌹
+      </div>
+      <div class="roses">🌹 💖 🌹</div>
+    </div>` });
+
+  // Slide WA
+  slides.push({ id:'s-wa', html:`
+    <div class="slide" id="s-wa">
+      <div class="wa-title">Kirim Pesanmu 💌</div>
+      <div class="wa-sub">tulis sesuatu untuknya...</div>
+      <div id="wa-form">
+        <input class="wa-name" id="wa-name" type="text" placeholder="[ nama kamu... ]" maxlength="40"/>
+        <textarea class="wa-textarea" id="wa-msg" placeholder="[ tulis pesanmu di sini... ]" maxlength="500"></textarea>
+        <button class="btn-wa" onclick="sendWA()"><span class="wa-icon">💬</span> KIRIM VIA WHATSAPP</button>
+      </div>
+      <div class="wa-sent" id="wa-sent">
+        <div class="wa-sent-icon">✅</div>
+        <div class="wa-sent-text">Pesanmu sudah dikirim!<br>Semoga dia senang membacanya 💖</div>
+      </div>
+    </div>` });
+
+  return slides;
+}
+
+// ── STATE ──
+let slides = [];
+let current = 0;
+
+function initStory() {
+  slides = buildSlides();
+  const card = document.getElementById('scard');
+  card.innerHTML = slides.map(s => s.html).join('');
+
+  // progress bar
+  const sp = document.getElementById('sp');
+  sp.innerHTML = slides.map((_,i) => `<div class="sp-seg"><div class="sp-fill" id="spf-${i}"></div></div>`).join('');
+
+  goTo(0, 1);
+}
+
+function goTo(idx, dir = 1) {
+  const allSlides = document.querySelectorAll('.slide');
+  const prev = current;
+
+  // exit current
+  if (allSlides[prev]) {
+    allSlides[prev].classList.remove('active');
+    allSlides[prev].classList.add(dir > 0 ? 'exit-left' : 'exit-right');
+    setTimeout(() => allSlides[prev].classList.remove('exit-left','exit-right'), 400);
+  }
+
+  current = idx;
+
+  // update progress fills
+  slides.forEach((_,i) => {
+    const f = document.getElementById(`spf-${i}`);
+    if (!f) return;
+    f.className = 'sp-fill';
+    if (i < current) f.classList.add('done');
+    if (i === current) { f.style.setProperty('--dur','6s'); setTimeout(()=>f.classList.add('active'),50); }
+  });
+
+  // enter new
+  const el = allSlides[current];
+  if (el) {
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
+    el.style.animationName = dir > 0 ? 'slideIn' : 'slideInLeft';
+    el.classList.add('active');
+  }
+
+  // counter
+  document.getElementById('slide-counter').textContent = `${current+1} / ${slides.length}`;
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === slides.length - 1;
+  document.getElementById('btn-next').textContent = current === slides.length - 1 ? '✓ SELESAI' : 'NEXT ▶';
+
+  // onEnter callback
+  if (slides[current].onEnter) slides[current].onEnter();
+
+  // typing on first slide
+  if (current === 0) startTyping();
+}
+
+function navigate(dir) {
+  const next = current + dir;
+  if (next < 0 || next >= slides.length) return;
+  goTo(next, dir);
+}
+
+// swipe support
+let touchX = 0;
+document.addEventListener('touchstart', e => touchX = e.touches[0].clientX);
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 50) navigate(dx < 0 ? 1 : -1);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') navigate(1);
+  if (e.key === 'ArrowLeft')  navigate(-1);
+});
+
+// ── TYPING ──
+const msg = `> Selamat ulang tahun, Reni ❤️
+
+  Semoga kamu selalu bahagia,
+  sehat, dan semua impianmu
+  tercapai.
+
+  Aku bersyukur banget punya
+  kamu di hidupku. 🌹
+
+  Terima kasih sudah jadi
+  bagian terbaik dari hariku.`;
+
+function startTyping() {
+  const el = document.getElementById('typing-el');
+  if (!el) return;
+  el.innerHTML = '<span class="cursor"></span>';
+  const cur = el.querySelector('.cursor');
+  let i = 0;
+  function type() {
+    if (i < msg.length) {
+      cur.insertAdjacentText('beforebegin', msg[i++]);
+      setTimeout(type, msg[i-1] === '\n' ? 100 : 44);
+    }
+  }
+  setTimeout(type, 300);
+}
+
+// ── COUNTER ANIM ──
+function animateCounter(target) {
+  const el = document.getElementById('cnt-num');
+  if (!el) return;
+  let n = 0;
+  const step = Math.ceil(target / 40);
+  const iv = setInterval(() => {
+    n = Math.min(n + step, target);
+    el.textContent = n;
+    if (n >= target) clearInterval(iv);
+  }, 30);
+}
+
+// ── SEND MESSAGE ──
+const WA_NUMBER = "6282323084443";
+async function sendWA() {
+  const name = document.getElementById('wa-name').value.trim() || "Reni";
+  const msg  = document.getElementById('wa-msg').value.trim();
+  const msgEl = document.getElementById('wa-msg');
+
+  if (!msg) {
+    msgEl.focus();
+    msgEl.style.borderColor = '#ff4d4d';
+    msgEl.style.boxShadow   = '0 0 12px rgba(255,77,77,.5)';
+    setTimeout(() => { msgEl.style.borderColor=''; msgEl.style.boxShadow=''; }, 1500);
+    return;
+  }
+
+  // Simpan ke database
+  try {
+    await fetch('/api/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, message: msg })
+    });
+  } catch(e) { /* tetap lanjut meski offline */ }
+
+  // Buka WA sebagai backup
+  const text = `💌 Pesan dari ${name}:\n\n"${msg}"\n\n— dikirim lewat website ulang tahunmu 🎂`;
+  const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+  window.location.href = waUrl;
+
+  document.getElementById('wa-form').style.display = 'none';
+  document.getElementById('wa-sent').style.display = 'flex';
+}
+
+
+const canvas = document.getElementById('matrix-canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = innerWidth; canvas.height = innerHeight;
+window.addEventListener('resize', () => { canvas.width = innerWidth; canvas.height = innerHeight; initMx(); });
+const chars = '01アイウエオ♥❤♡RENI💖LOVE'.split('');
+let drops = [];
+function initMx() { drops = Array(Math.floor(canvas.width/18)).fill(1); }
+initMx();
+setInterval(() => {
+  ctx.fillStyle = 'rgba(10,0,5,.05)'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.font = '14px Share Tech Mono';
+  drops.forEach((y,i) => {
+    ctx.fillStyle = Math.random()>.95 ? '#ff80ab' : 'rgba(255,45,111,.6)';
+    ctx.fillText(chars[Math.floor(Math.random()*chars.length)], i*18, y*18);
+    if (y*18 > canvas.height && Math.random()>.975) drops[i] = 0;
+    drops[i]++;
+  });
+}, 50);
+
+// ── HEARTS ──
+const hEmoji = ['💖','💗','💓','💕','❤️','🩷','♥'];
+function mkHeart() {
+  const h = document.createElement('div'); h.className = 'heart';
+  h.textContent = hEmoji[Math.floor(Math.random()*hEmoji.length)];
+  h.style.cssText = `left:${Math.random()*100}vw;font-size:${Math.random()*1.2+.7}rem;animation-duration:${Math.random()*6+6}s;animation-delay:${Math.random()*2}s`;
+  document.getElementById('hearts').appendChild(h);
+  setTimeout(() => h.remove(), 12000);
+}
+setInterval(mkHeart, 500);
+for (let i=0;i<10;i++) setTimeout(mkHeart, i*250);
+
+// ── LOGIN ──
+function doLogin() {
+  const v = document.getElementById('pwd').value;
+  const err = document.getElementById('err');
+  if (v === PASSWORD) {
+    err.classList.remove('show');
+    document.getElementById('bgm').volume = .12;
+    document.getElementById('bgm').play().catch(()=>{});
+    showLoading();
+  } else {
+    err.classList.add('show');
+    document.getElementById('pwd').value = '';
+    const inp = document.getElementById('pwd');
+    inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake');
+  }
+}
+
+// ── LOADING ──
+const termSteps = [
+  { t:'> Verifying identity...',       d:0    },
+  { t:'> Decrypting love.exe...',      d:550  },
+  { t:'> Loading memories...',         d:1050 },
+  { t:'> Loading album kenangan...',   d:1550 },
+  { t:'> Preparing your story...',     d:2000 },
+  { t:'> Access granted 💖',           d:2500 },
+];
+function showLoading() {
+  const ls = document.getElementById('login-screen');
+  const ld = document.getElementById('loading-screen');
+  ls.style.animation = 'exitLeft .4s ease forwards';
+  setTimeout(() => { ls.style.display = 'none'; ld.style.display = 'block'; ld.style.animation = 'slideIn .5s ease forwards'; }, 400);
+
+  const term = document.getElementById('term');
+  term.innerHTML = '';
+  setTimeout(() => { document.getElementById('pfill').style.width = '100%'; }, 100);
+
+  termSteps.forEach((s,i) => {
+    setTimeout(() => {
+      const ln = document.createElement('div'); ln.className = 'ln'; ln.textContent = s.t;
+      term.appendChild(ln);
+      if (i < termSteps.length-1) setTimeout(() => ln.classList.add('ok'), 380);
+      else { ln.style.color='#ff80ab'; ln.style.textShadow='0 0 10px #ff80ab'; }
+    }, s.d);
+  });
+
+  setTimeout(() => {
+    const lock = document.getElementById('lock-anim');
+    lock.textContent = '🔓'; lock.classList.add('open');
+    document.getElementById('plabel').textContent = 'COMPLETE — 100%';
+  }, 2200);
+
+  setTimeout(() => {
+    ld.style.animation = 'exitLeft .4s ease forwards';
+    setTimeout(() => {
+      ld.style.display = 'none';
+      const st = document.getElementById('story');
+      st.style.display = 'block';
+      st.style.animation = 'slideIn .6s ease forwards';
+      initStory();
+    }, 400);
+  }, 3600);
+}
+</script>
+</body>
+</html>
