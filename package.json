@@ -1,5 +1,5 @@
 {
-  "name": "untuk-reni",
+  "name": "untuk_reni",
   "version": "1.0.0",
   "scripts": {
     "dev": "vercel dev"
